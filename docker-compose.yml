@@ -1,0 +1,15 @@
+services:
+  aton-bridge:
+    build: .
+    container_name: aton-bridge
+    restart: unless-stopped
+    # Host networking keeps the inverter's real source IP visible to the bridge
+    # (needed by allowed_sources) and exposes port 55567 on the host directly.
+    network_mode: host
+    environment:
+      # Your time zone, e.g. Europe/Berlin                                       <-- FILL IN
+      # (daily counters reset at local midnight)
+      - TZ=Etc/UTC
+    volumes:
+      - ./config:/config:ro
+      - ./data:/data

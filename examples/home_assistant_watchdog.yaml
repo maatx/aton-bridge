@@ -1,0 +1,46 @@
+# Home Assistant automation: notify when the bridge stops receiving data from the inverter.
+#
+# FILL IN before use:
+#   - entity_id: the "Inverter connected" binary sensor created by aton-bridge.
+#     Find its exact id in Settings > Devices & services > MQTT > "ATON <serial> (local)".
+#   - notify.mobile_app_YOUR_PHONE: your Companion app notify service.
+#   - Add or remove notification actions (Telegram, e-mail, ...) as you like.
+#
+# "Inverter connected" turns off 60 s after the last frame; this automation waits 2 more
+# minutes, so short normal reconnections do not trigger it.
+alias: aton-bridge watchdog
+description: Notify when the inverter stops sending data to the local bridge
+mode: single
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.aton_YOUR_SERIAL_local_inverter_connected
+    to: "off"
+    for: "00:02:00"
+    id: lost
+  - trigger: state
+    entity_id: binary_sensor.aton_YOUR_SERIAL_local_inverter_connected
+    from: "off"
+    to: "on"
+    id: back
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: lost
+        sequence:
+          - action: notify.mobile_app_YOUR_PHONE
+            data:
+              title: "ATON inverter: no data"
+              message: >-
+                The local bridge has received no data from the inverter for more than 3 minutes.
+                If it does not recover: disable the DNAT rule on your router and reconnect the inverter.
+      - conditions:
+          - condition: trigger
+            id: back
+          - condition: template
+            value_template: "{{ (now() - trigger.from_state.last_changed).total_seconds() > 120 }}"
+        sequence:
+          - action: notify.mobile_app_YOUR_PHONE
+            data:
+              title: "ATON inverter: data restored"
+              message: The local bridge is receiving data from the inverter again.
