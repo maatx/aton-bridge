@@ -26,6 +26,7 @@ In caso di differenze fa fede la versione inglese.
 - [Tornare indietro](#tornare-indietro)
 - [Problemi comuni](#problemi-comuni)
 - [Sensori pubblicati](#sensori-pubblicati)
+- [Supporto](#supporto)
 - [Avvertenze in breve](#avvertenze-in-breve)
 
 ---
@@ -249,6 +250,30 @@ in Home Assistant come preferisci.
 | Flussi | 7 indicatori: Flow grid to house, Flow solar to battery, Flow solar to grid, Flow battery to house, Flow solar to house, Flow grid to battery, Flow battery to grid |
 
 Topic MQTT e significato dei campi: [README inglese](README.md#sensors-published).
+
+---
+
+## Supporto
+
+aton-bridge è un progetto personale, condiviso così com'è nel caso possa servire ad altri.
+Leggi questa sezione prima di aprire una segnalazione (issue).
+
+- **Non è un'integrazione di Home Assistant.** Non si installa da HACS e non si configura
+  dall'interfaccia. Richiede di modificare le regole NAT e firewall del router, di far girare un
+  servizio su un proprio server e di leggere i log. Se queste cose non ti sono familiari, probabilmente
+  questo progetto non fa per te: l'integrazione cloud
+  [hass-atonstorage](https://github.com/wilds/hass-atonstorage) è la scelta più semplice.
+- **Provato su un solo impianto.** Altri modelli di inverter, versioni di firmware, moduli di
+  comunicazione o batterie possono usare una connessione o un formato dei messaggi diversi.
+  Verificare la compatibilità, e adattare la decodifica se serve, spetta a ciascun utente: il metodo
+  è descritto nel [README inglese](README.md#how-the-data-was-obtained).
+- **Nessuna assistenza individuale.** Non posso aiutare nella configurazione di router e rete, Docker,
+  MQTT o Home Assistant, né analizzare altri impianti o esaminare catture e log. Richieste di questo
+  tipo potrebbero restare senza risposta.
+- **Le segnalazioni (issue)** sono benvenute per errori nel codice, allegando il log del bridge
+  pertinente senza dati personali.
+- **Le pull request** sono benvenute, anche per il supporto ad altri modelli, purché provate e
+  documentate.
 
 ---
 

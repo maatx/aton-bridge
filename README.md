@@ -25,6 +25,7 @@ through MQTT, while the official ATON app and cloud keep working exactly as befo
 - [How the data was obtained](#how-the-data-was-obtained)
 - [Protocol reference](#protocol-reference)
 - [Contributing](#contributing)
+- [Support](#support)
 - [Credits, license, disclaimer](#credits-license-disclaimer)
 
 ---
@@ -251,7 +252,7 @@ All under the device **"ATON &lt;serial&gt; (local)"**.
 
 ## Not decoded yet / not implemented
 
-### Not decoded yet (help welcome)
+### Not decoded yet (pull requests welcome)
 
 These values exist in the ATON cloud but their position in the frame has **not been identified or
 verified yet**, mostly because the reference data did not cover those situations:
@@ -268,7 +269,7 @@ verified yet**, mostly because the reference data did not cover those situations
 
 | Feature | Why |
 |---|---|
-| **EV charger data** (ATON wallbox) | The development plant has no ATON charger, so these fields could not be located or verified. Publishing guessed values could look plausible and be wrong. Contributions with real charger data are welcome. |
+| **EV charger data** (ATON wallbox) | The development plant has no ATON charger, so these fields could not be located or verified. Publishing guessed values could look plausible and be wrong. Pull requests based on real charger data are welcome. |
 | **Sending commands to the inverter** | Unknown commands could change charging or safety settings. The bridge only forwards what the cloud sends. |
 | **Working when the ATON cloud is down** | Currently the bridge closes the session if the cloud is unreachable. A fallback mode is planned once the handshake is fully understood. |
 | **Faster than 10 s** | Not supported by any observed command and not tested; the inverter firmware limits are unknown. |
@@ -391,21 +392,44 @@ Big-endian. **SM** = sign-magnitude 16-bit: top bit = negative (`0x8320` = −80
 
 ## Contributing
 
-The most useful contributions:
+Contributions are welcome as **pull requests**: code, decoding of new fields or support for other
+models, tested on your own system and documented (what you changed, how you verified it, on which
+model and firmware).
 
-- Frames recorded while **exporting to the grid**, to confirm the export sign.
-- Frames recorded during an **alarm**, or with an **ATON EV charger**.
-- Results on other models and firmware versions.
-
-Share data only through `tools/raw_to_csv.py --anonymize`:
+If you work on decoding, record and compare frames on your own system: the method is in
+[How the data was obtained](#how-the-data-was-obtained). Before publishing anything in a pull request,
+remove personal data with `tools/raw_to_csv.py --anonymize`:
 
 ```bash
 python3 tools/raw_to_csv.py data/raw-YYYY-MM-DD.log -o frames.csv --anonymize
 ```
 
-Add the matching cloud values (from the ATON portal or the cloud integration's debug log) and their times.
-**Never share** `config.ini`, raw `.log` files or the integration's debug log as they are: they contain your
-serial number, network addresses and, in the connection message, the MAC address of your inverter's module.
+**Never publish** `config.ini`, raw `.log` files or the cloud integration's debug log as they are: they
+contain your serial number, network addresses and, in the connection message, the MAC address of your
+inverter's module.
+
+Please don't send raw logs or captures for someone else to analyse: see [Support](#support).
+
+## Support
+
+aton-bridge is a personal project, shared as-is in case it is useful to someone else.
+Please read this before opening an issue.
+
+- **It is not a Home Assistant integration.** There is nothing to install from HACS and nothing to
+  configure from the UI. It requires changing your router's NAT and firewall rules, running a service
+  on your own server and reading logs. If that sounds unfamiliar, this project is probably not for you:
+  the cloud integration [hass-atonstorage](https://github.com/wilds/hass-atonstorage) is the simpler choice.
+- **Tested on one system only.** Other inverter models, firmware versions, communication modules or
+  batteries may use a different connection or a different frame format. Checking compatibility, and
+  adapting the decoding if needed, is up to each user: [How the data was obtained](#how-the-data-was-obtained)
+  describes the method.
+- **No individual support.** I can't help with router or network configuration, Docker, MQTT or
+  Home Assistant setup, and I can't analyse other systems or review captures and logs. Requests of
+  this kind may remain unanswered.
+- **Issues** are welcome for bugs in the code, with the relevant bridge log attached and personal
+  data removed.
+- **Pull requests** are welcome, including support for other models, as long as they are tested and
+  documented.
 
 ## Credits, license, disclaimer
 
