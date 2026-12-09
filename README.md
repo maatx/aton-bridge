@@ -1,5 +1,7 @@
 # aton-bridge
 
+🇮🇹 [Leggi in italiano](README.it.md)
+
 Read your **ATON** storage inverter's data **locally**, every 10 seconds, and get it in **Home Assistant**
 through MQTT, while the official ATON app and cloud keep working exactly as before.
 
@@ -214,7 +216,7 @@ directly. Stopping the bridge **without** disabling the rule leaves the inverter
 | `connection refused from ... (not in allowed_sources)` | `allowed_sources` does not match the IP the bridge sees. With Docker use `network_mode: host`. |
 | Inverter connects to the bridge but the session drops at once | Bridge in the same subnet as the inverter without SNAT (Step 4, point 2). |
 | `ATON cloud unreachable` | The bridge host cannot reach `ATON_SERVER_IP:55567` (outbound firewall, or a loop because the DNAT rule has no source condition). |
-| Values in HA update less often than every 10 s | Home Assistant records a new point only when a value changes. "Last inverter frame" changes every 10 s. |
+| Values in HA update less often than every 10 s | Home Assistant records a new point only when a value changes. "Inverter last frame" changes every 10 s. |
 | Data arrives only every ~20 minutes | See [Protocol notes](#protocol-notes): the fast rate seems to be requested by the cloud only while someone is watching. |
 
 ---
@@ -225,12 +227,14 @@ All under the device **"ATON &lt;serial&gt; (local)"**.
 
 | Group | Entities |
 |---|---|
-| Battery | SOC, SOC BMS, SOC inverter, SOC Ah, battery voltage, battery voltage (board), battery current, battery power (+charge / −discharge) |
-| House and grid | House load, house load (calculated), grid power (+import / −export), grid power (calculated), inverter AC power, load current, grid voltage, grid frequency |
-| PV | PV power, PV string 1/2 voltage, PV string 1/2 current |
-| Daily counters (from the inverter) | PV energy, battery energy, imported energy, max PV/battery/import power, Ah charged/discharged |
-| Calculated by the bridge | House consumption today, self-sufficiency today (count from the bridge's first start of the day) |
-| Diagnostics | Inverter temperature, 7 energy-flow flags (grid/solar/battery → house/battery/grid), inverter connected, last inverter frame |
+| Battery | Battery SOC, Battery SOC BMS, Battery SOC inverter, Battery SOC Ah, Battery voltage, Battery voltage (board), Battery current, Battery power (+charge / -discharge) |
+| House | House load, House load (calculated), House current |
+| Grid | Grid power (+import / -export), Grid power (calculated), Grid voltage, Grid frequency |
+| PV | PV power, String 1 voltage, String 1 current, String 2 voltage, String 2 current |
+| Daily counters (from the inverter) | PV energy today, Battery energy today, Grid imported energy today, PV max power today, Battery max power today, Grid max import power today, Battery Ah charged today, Battery Ah discharged today |
+| Calculated by the bridge | House consumption today (calculated), House self-sufficiency today (calculated); both count from the bridge's first start of the day |
+| Inverter | Inverter AC power, Inverter temperature, Inverter connected, Inverter last frame |
+| Flows | 7 flags: Flow grid to house, Flow solar to battery, Flow solar to grid, Flow battery to house, Flow solar to house, Flow grid to battery, Flow battery to grid |
 
 ### MQTT topics
 

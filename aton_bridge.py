@@ -58,10 +58,10 @@ def sm16(b, o):
 # Scale: 1 = as is, N = divide by N, -1 = absolute value, -2 = sign inverted.
 # key: (offset, reader, scale, name, unit, device_class, state_class)
 FIELDS = {
-    "soc":            (22, u16, 10,   "SOC",                          "%",  "battery",     "measurement"),
-    "soc_bms":        (79, None, 1,   "SOC BMS",                      "%",  "battery",     "measurement"),
-    "soc_inv":        (80, None, 1,   "SOC inverter",                 "%",  "battery",     "measurement"),
-    "soc_ah":         (78, None, 1,   "SOC Ah",                       "%",  "battery",     "measurement"),
+    "soc":            (22, u16, 10,   "Battery SOC",                          "%",  "battery",     "measurement"),
+    "soc_bms":        (79, None, 1,   "Battery SOC BMS",                      "%",  "battery",     "measurement"),
+    "soc_inv":        (80, None, 1,   "Battery SOC inverter",                 "%",  "battery",     "measurement"),
+    "soc_ah":         (78, None, 1,   "Battery SOC Ah",                       "%",  "battery",     "measurement"),
     "batt_voltage":   (20, u16, 100,  "Battery voltage",              "V",  "voltage",     "measurement"),
     "batt_current":   (18, s16, 10,   "Battery current",              "A",  "current",     "measurement"),
     "batt_power":     (40, sm16, -2,  "Battery power (+charge / -discharge)", "W", "power", "measurement"),
@@ -69,44 +69,44 @@ FIELDS = {
     "grid_power":     (42, sm16, 1,   "Grid power (+import / -export)", "W", "power",      "measurement"),
     "inverter_ac_power": (76, sm16, -2, "Inverter AC power",          "W",  "power",       "measurement"),
     "pv_power":       (36, sm16, -2,  "PV power",                     "W",  "power",       "measurement"),
-    "string1_current": (24, u16, 10,  "PV string 1 current",          "A",  "current",     "measurement"),
-    "string2_current": (28, u16, 10,  "PV string 2 current",          "A",  "current",     "measurement"),
+    "string1_current": (24, u16, 10,  "String 1 current",          "A",  "current",     "measurement"),
+    "string2_current": (28, u16, 10,  "String 2 current",          "A",  "current",     "measurement"),
     "load_power_calc": (112, sm16, -2, "House load (calculated)",     "W",  "power",       "measurement"),
     "grid_power_calc": (44, sm16, 1,  "Grid power (calculated)",      "W",  "power",       "measurement"),
-    "load_current":   (32, u16, 10,   "Load current",                 "A",  "current",     "measurement"),
-    "string1_voltage": (26, u16, 10,  "PV string 1 voltage",          "V",  "voltage",     "measurement"),
-    "string2_voltage": (30, u16, 10,  "PV string 2 voltage",          "V",  "voltage",     "measurement"),
+    "load_current":   (32, u16, 10,   "House current",                 "A",  "current",     "measurement"),
+    "string1_voltage": (26, u16, 10,  "String 1 voltage",          "V",  "voltage",     "measurement"),
+    "string2_voltage": (30, u16, 10,  "String 2 voltage",          "V",  "voltage",     "measurement"),
     "grid_voltage":   (116, u16, 10,  "Grid voltage",                 "V",  "voltage",     "measurement"),
     "grid_frequency": (118, u16, 100, "Grid frequency",               "Hz", "frequency",   "measurement"),
     "board_voltage":  (122, u16, 100, "Battery voltage (board)",      "V",  "voltage",     "measurement"),
     "temperature":    (98, u16, 10,   "Inverter temperature",         "°C", "temperature", "measurement"),
     "e_pv_today":     (84, sm16, -1,  "PV energy today",              "Wh", "energy",      "total_increasing"),
     "e_batt_today":   (88, sm16, -1,  "Battery energy today",         "Wh", "energy",      "total_increasing"),
-    "e_import_today": (92, sm16, -1,  "Imported energy today",        "Wh", "energy",      "total_increasing"),
-    "p_pv_max_today": (82, sm16, -1,  "Max PV power today",           "W",  "power",       "measurement"),
-    "p_batt_max_today": (86, sm16, -1, "Max battery power today",     "W",  "power",       "measurement"),
-    "p_import_max_today": (90, sm16, -1, "Max import power today",    "W",  "power",       "measurement"),
-    "ah_charged_today": (94, sm16, -1, "Ah charged today",            "Ah", None,          "total_increasing"),
-    "ah_discharged_today": (96, sm16, -1, "Ah discharged today",      "Ah", None,          "total_increasing"),
+    "e_import_today": (92, sm16, -1,  "Grid imported energy today",        "Wh", "energy",      "total_increasing"),
+    "p_pv_max_today": (82, sm16, -1,  "PV max power today",           "W",  "power",       "measurement"),
+    "p_batt_max_today": (86, sm16, -1, "Battery max power today",     "W",  "power",       "measurement"),
+    "p_import_max_today": (90, sm16, -1, "Grid max import power today",    "W",  "power",       "measurement"),
+    "ah_charged_today": (94, sm16, -1, "Battery Ah charged today",            "Ah", None,          "total_increasing"),
+    "ah_discharged_today": (96, sm16, -1, "Battery Ah discharged today",      "Ah", None,          "total_increasing"),
 }
 
 
 # Energy flows: bitmask in bytes 114-115 (the cloud's "statusMan" field).
 # Bit meanings taken from the existing cloud integration ("status" field).
 FLOW_BITS = {
-    "flow_grid_to_house":    (1,  "Grid to house"),
-    "flow_solar_to_battery": (2,  "Solar to battery"),
-    "flow_solar_to_grid":    (4,  "Solar to grid"),
-    "flow_battery_to_house": (8,  "Battery to house"),
-    "flow_solar_to_house":   (16, "Solar to house"),
-    "flow_grid_to_battery":  (32, "Grid to battery"),
-    "flow_battery_to_grid":  (64, "Battery to grid"),
+    "flow_grid_to_house":    (1,  "Flow grid to house"),
+    "flow_solar_to_battery": (2,  "Flow solar to battery"),
+    "flow_solar_to_grid":    (4,  "Flow solar to grid"),
+    "flow_battery_to_house": (8,  "Flow battery to house"),
+    "flow_solar_to_house":   (16, "Flow solar to house"),
+    "flow_grid_to_battery":  (32, "Flow grid to battery"),
+    "flow_battery_to_grid":  (64, "Flow battery to grid"),
 }
 
 # Values calculated by this program (not present in the frame)
 CALC_SENSORS = {
     "e_load_today":      ("House consumption today (calculated)", "Wh", "energy", "total_increasing"),
-    "self_sufficiency":  ("Self-sufficiency today (calculated)", "%", None, "measurement"),
+    "self_sufficiency":  ("House self-sufficiency today (calculated)", "%", None, "measurement"),
 }
 
 
@@ -322,7 +322,7 @@ class Publisher:
         self.client.publish(f"{self.disc_prefix}/binary_sensor/aton_{serial}/connected/config", json.dumps(cfg), retain=True)
         # Last frame received: useful as a watchdog in Home Assistant
         cfg = {
-            "name": "Last inverter frame",
+            "name": "Inverter last frame",
             "unique_id": f"aton_{serial}_last_frame",
             "state_topic": state_topic,
             "value_template": "{{ value_json.received_at }}",
