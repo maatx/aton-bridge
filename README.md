@@ -29,9 +29,9 @@ through MQTT, while the official ATON app and cloud keep working exactly as befo
 
 ## What you get
 
-- **38 entities** in Home Assistant, created automatically (MQTT discovery): SOC (also BMS and
+- **41 entities** in Home Assistant, created automatically (MQTT discovery): SOC (also BMS and
   inverter values), battery voltage/current/power, house load, grid power, inverter AC power,
-  PV string voltages, grid voltage/frequency, inverter temperature, daily energy counters, energy-flow
+  PV power, PV string voltages and currents, grid voltage/frequency, inverter temperature, daily energy counters, energy-flow
   flags, a "connected" sensor for watchdogs.
 - **Updates every 10 s**, straight from the inverter.
 - A **raw log of every message**, in both directions, kept 90 days by default: useful to decode new fields.
@@ -227,7 +227,7 @@ All under the device **"ATON &lt;serial&gt; (local)"**.
 |---|---|
 | Battery | SOC, SOC BMS, SOC inverter, SOC Ah, battery voltage, battery voltage (board), battery current, battery power (+charge / −discharge) |
 | House and grid | House load, house load (calculated), grid power (+import / −export), grid power (calculated), inverter AC power, load current, grid voltage, grid frequency |
-| PV | PV string 1 voltage, PV string 2 voltage |
+| PV | PV power, PV string 1/2 voltage, PV string 1/2 current |
 | Daily counters (from the inverter) | PV energy, battery energy, imported energy, max PV/battery/import power, Ah charged/discharged |
 | Calculated by the bridge | House consumption today, self-sufficiency today (count from the bridge's first start of the day) |
 | Diagnostics | Inverter temperature, 7 energy-flow flags (grid/solar/battery → house/battery/grid), inverter connected, last inverter frame |
@@ -250,15 +250,13 @@ All under the device **"ATON &lt;serial&gt; (local)"**.
 ### Not decoded yet (help welcome)
 
 These values exist in the ATON cloud but their position in the frame has **not been identified or
-verified yet**, mostly because the reference data was recorded in the evening and at night:
+verified yet**, mostly because the reference data did not cover those situations:
 
 | Value | Status |
 |---|---|
-| **PV string currents** (string 1 and 2) | Probably offsets 24 and 28 (zero at night); needs daylight frames |
-| **Instant PV power** | Not located yet |
 | **Export sign of grid power** | Import verified; export assumed negative, needs a sunny day with export |
 | **Alarms** | Not located: no alarm was active during the analysis |
-| **Digital inputs/outputs**, status/run mode codes | Not located (mostly constant bytes 46–74, 100–111) |
+| **Digital inputs/outputs**, run mode | Candidates found (offsets 50, 58, 100), meaning not confirmed, not published as sensors |
 | **Messages of type 0x03, 0x04, 0x06** | Recorded but not decoded (every ~12–14 min) |
 | Offset 126 (value 18625) | Unknown, possibly the temperature with more decimals |
 
@@ -296,8 +294,10 @@ author's own network, without opening or modifying the device and without access
    16-bit number, with scales 1, 10, 100. This revealed the sign-magnitude encoding used by the power
    fields.
 6. **Cross-checking in different conditions.** The mapping was checked with the battery discharging into
-   the house, then at the minimum reserve with the house fed by the grid. This caught one wrong first
-   guess (two power fields that coincide while the battery feeds the whole house).
+   the house, at the minimum reserve with the house fed by the grid, and in daylight with the battery
+   charging from PV. This caught wrong first guesses: while the battery feeds the whole house, some
+   fields coincide (house load and inverter output, battery power and inverter AC power), and only
+   other conditions tell them apart.
 7. **Continuous recording.** Once the bridge was in place, it recorded every message for further analysis.
    `tools/raw_to_csv.py` turns these logs into a CSV (decoded values plus every 16-bit word in three
    interpretations) to map the remaining fields.
@@ -324,17 +324,21 @@ Big-endian. **SM** = sign-magnitude 16-bit: top bit = negative (`0x8320` = −80
 | 18 | 2 | s16 | ÷10 | battery current, A | ib | verified |
 | 20 | 2 | u16 | ÷100 | battery voltage, V | vb | verified |
 | 22 | 2 | u16 | ÷10 | SOC, % | soc | verified |
-| 24 | 2 | u16 | ÷10 ? | PV string 1 current, A ? | string1I | **not verified** |
+| 24 | 2 | u16 | ÷10 | PV string 1 current, A | string1I | verified |
 | 26 | 2 | u16 | ÷10 | PV string 1 voltage, V | string1V | verified |
-| 28 | 2 | u16 | ÷10 ? | PV string 2 current, A ? | string2I | **not verified** |
+| 28 | 2 | u16 | ÷10 | PV string 2 current, A | string2I | verified |
 | 30 | 2 | u16 | ÷10 | PV string 2 voltage, V | string2V | verified |
 | 32 | 2 | u16 | ÷10 | load current, A | utenzeI | verified |
 | 34 | 2 | u16 | ÷10 | load voltage, V | utenzeV | verified |
+| 36 | 2 | SM | × −1 | PV power, W | pSolare | verified |
 | 38 | 2 | SM | × −1 | house load, W | pUtenzeReal | verified |
-| 40 | 2 | SM | | inverter AC power, W | pGrid | verified |
+| 40 | 2 | SM | × −1 | battery power, W (+ charge / − discharge) | pBatteria | verified |
 | 42 | 2 | SM | | grid power, W (+ import) | −pReteReal | verified (import only) |
 | 44 | 2 | SM | | grid power (calculated), W | −pRete | verified |
-| 76 | 2 | SM | | battery power, W (+ charge / − discharge) | pBatteria | verified |
+| 50 | 1 | u8 | | digital inputs, group 2 (?) | ingressi2 | matches (constant) |
+| 58 | 1 | u8 | | digital outputs, group 2 (?) | uscite2 | matches (2 at night, 10 by day) |
+| 75 | 1 | u8 | bitmask | energy flows, filtered (same bits as offset 114) | status | matches |
+| 76 | 2 | SM | × −1 | inverter AC power, W | pGrid | verified |
 | 78 | 1 | u8 | | SOC Ah, % | socAh | verified |
 | 79 | 1 | u8 | | SOC BMS, % | socBms | verified |
 | 80 | 1 | u8 | | SOC inverter, % | socInv | verified |
@@ -347,6 +351,7 @@ Big-endian. **SM** = sign-magnitude 16-bit: top bit = negative (`0x8320` = −80
 | 94 | 2 | SM | abs | Ah charged today | ahCaricati | verified |
 | 96 | 2 | SM | abs | Ah discharged today | ahScaricati | verified |
 | 98 | 2 | u16 | ÷10 | inverter temperature, °C | temperatura | verified |
+| 100 | 2 | u16 | | 2 (run mode or number of batteries: both are 2 here) | runMode / numBatterie ? | ambiguous |
 | 112 | 2 | SM | × −1 | house load (calculated), W | pUtenze | verified |
 | 114 | 2 | u16 | bitmask | energy flows (below) | statusMan | values 1, 8, 9 seen |
 | 116 | 2 | u16 | ÷10 | grid voltage, V | gridV | verified |
@@ -384,7 +389,7 @@ Big-endian. **SM** = sign-magnitude 16-bit: top bit = negative (`0x8320` = −80
 
 The most useful contributions:
 
-- **Daylight frames** with PV production and export, to map PV power, string currents and the export sign.
+- Frames recorded while **exporting to the grid**, to confirm the export sign.
 - Frames recorded during an **alarm**, or with an **ATON EV charger**.
 - Results on other models and firmware versions.
 
